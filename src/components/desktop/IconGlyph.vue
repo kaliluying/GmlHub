@@ -11,7 +11,11 @@
     stroke-linejoin="round"
     aria-hidden="true"
   >
-    <template v-if="name === 'tools'">
+    <template v-if="imageSrc">
+      <rect x="1.75" y="1.75" width="20.5" height="20.5" rx="5" fill="#fff" stroke="none" />
+      <image :href="imageSrc" x="3" y="3" width="18" height="18" preserveAspectRatio="xMidYMid meet" />
+    </template>
+    <template v-else-if="name === 'tools'">
       <path d="m14.7 6.3 3-3a4.2 4.2 0 0 0-5.5 5.5l-7.1 7.1a2.1 2.1 0 1 0 3 3l7.1-7.1a4.2 4.2 0 0 0 5.5-5.5l-3 3-3-3Z" />
       <path d="m5.8 18.2 1.4-1.4" />
     </template>
@@ -60,6 +64,16 @@
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m4 7 8 6 8-6M8 16l2-2M16 16l-2-2" />
     </template>
+    <template v-else-if="name === 'fastcore'">
+      <circle cx="13.5" cy="12" r="5.5" />
+      <circle cx="13.5" cy="12" r="2" />
+      <path d="M3 8.8h3.2M1.8 12h4.4M3 15.2h3.2" />
+    </template>
+    <template v-else-if="name === 'loom'">
+      <rect x="4" y="5" width="16" height="14" rx="2" />
+      <path d="M9 5v14M15 5v14M4 12h16" />
+      <path d="m6.5 15.5 11-7" />
+    </template>
     <template v-else-if="name === 'stack'">
       <path d="m12 3 8 4-8 4-8-4 8-4Z" />
       <path d="m4 12 8 4 8-4M4 17l8 4 8-4" />
@@ -89,6 +103,10 @@ defineProps({
   name: {
     type: String,
     default: 'grid',
+  },
+  imageSrc: {
+    type: String,
+    default: '',
   },
   size: {
     type: [Number, String],

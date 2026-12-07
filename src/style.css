@@ -593,9 +593,12 @@ button:focus-visible,
 }
 
 .desktop.surface-studio .app-icon:hover .icon-container {
-  border-color: #9eb8e6;
-  background: #eef4ff;
-  box-shadow: 0 12px 28px rgba(53, 109, 204, 0.16);
+  border-color: rgba(190, 214, 255, 0.66);
+  filter: saturate(1.08) brightness(1.05);
+  box-shadow:
+    0 12px 26px rgba(35, 60, 100, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+    0 0 18px var(--app-color, rgba(125, 211, 252, 0.35));
 }
 
 .desktop.surface-midnight .icon-container {

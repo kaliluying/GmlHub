@@ -23,7 +23,7 @@
       :class="iconClass"
       :style="{ '--app-color': app.color }"
     >
-      <IconGlyph :name="app.id" :size="iconGlyphSize" />
+      <IconGlyph :name="app.id" :size="iconGlyphSize" :image-src="fetchedIconUrl" />
     </div>
     <span class="desktop-icon-label">
       {{ app.name }}
@@ -76,6 +76,18 @@ const emit = defineEmits([
 ])
 
 const store = useDesktopStore()
+const fetchedIconModules = import.meta.glob('../../assets/app-icons/*.{png,jpg,jpeg,webp,ico,gif}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+})
+const fetchedIcons = Object.fromEntries(Object.entries(fetchedIconModules).map(([path, url]) => [
+  path.split('/').pop().replace(/\.[^.]+$/, ''),
+  url,
+]))
+const fetchedIconUrl = computed(() => (
+  props.app.autoIcon === false ? '' : fetchedIcons[props.app.id] || ''
+))
 const contextMenu = ref({ show: false, x: 0, y: 0 })
 let clickTimer = null
 const suppressOpenUntil = ref(0)

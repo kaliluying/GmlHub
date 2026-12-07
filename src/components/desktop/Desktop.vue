@@ -309,21 +309,31 @@
     <!-- 桌面本体：应用像文件一样落在壁纸上，信息通过菜单栏和窗口承载。 -->
     <div class="desktop-surface relative z-20" aria-label="GMLHUB 桌面">
       <div class="desktop-shortcuts" :class="{ 'reserves-dock': store.settings.showDock }" aria-label="应用列表">
-        <AppIcon
-          v-for="app in store.desktopApps"
-          :key="`desktop-app-${app.id}`"
-          class="desktop-shortcut"
-          :app="app"
-          :icon-size="store.settings.iconSize"
-          :is-dragging="dragState.draggedId === app.id"
-          :is-drop-target="dragState.targetId === app.id"
-          @drag-start-icon="handleIconDragStart"
-          @drag-enter-icon="handleIconDragEnter"
-          @drag-leave-icon="handleIconDragLeave"
-          @drag-over-icon="handleIconDragOver"
-          @drop-icon="handleIconDrop"
-          @drag-end-icon="handleIconDragEnd"
-        />
+        <section
+          v-for="group in desktopShortcutGroups"
+          :key="`desktop-group-${group.id}`"
+          class="desktop-shortcut-group"
+          :aria-label="group.label"
+        >
+          <h2 class="desktop-shortcut-heading">{{ group.label }}</h2>
+          <div class="desktop-shortcut-grid">
+            <AppIcon
+              v-for="app in group.apps"
+              :key="`desktop-app-${app.id}`"
+              class="desktop-shortcut"
+              :app="app"
+              :icon-size="store.settings.iconSize"
+              :is-dragging="dragState.draggedId === app.id"
+              :is-drop-target="dragState.targetId === app.id"
+              @drag-start-icon="handleIconDragStart"
+              @drag-enter-icon="handleIconDragEnter"
+              @drag-leave-icon="handleIconDragLeave"
+              @drag-over-icon="handleIconDragOver"
+              @drop-icon="handleIconDrop"
+              @drag-end-icon="handleIconDragEnd"
+            />
+          </div>
+        </section>
       </div>
 
     </div>
@@ -521,6 +531,11 @@ const rankedLauncherApps = computed(() => {
 
 const launcherGroups = computed(() => getAppGroups(rankedLauncherApps.value))
 const launcherApps = computed(() => launcherGroups.value.flatMap(group => group.apps))
+
+const desktopShortcutGroups = computed(() => [
+  { id: 'projects', label: '我的项目', apps: store.desktopApps.filter(app => app.launchMode !== 'internal') },
+  { id: 'system', label: '系统应用', apps: store.desktopApps.filter(app => app.launchMode === 'internal') },
+].filter(group => group.apps.length))
 
 const desktopIconGridClass = computed(() => {
   if (store.settings.iconSize === 'small') return 'md:gap-3'
@@ -4881,19 +4896,47 @@ const selectWallpaper = (presetId) => {
   overflow: visible;
   right: 1rem;
   left: auto;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+  gap: 1.1rem;
   width: max-content;
-  direction: rtl;
-  grid-auto-flow: column;
-  grid-auto-columns: 5.7rem;
-  grid-template-columns: none;
-  grid-template-rows: repeat(auto-fill, 5.15rem);
-  align-content: start;
-  justify-items: center;
-  gap: 0.35rem;
+  max-width: calc(100vw - 2rem);
 }
 
 .desktop-shortcuts.reserves-dock {
   bottom: calc(100px + env(safe-area-inset-bottom));
+}
+
+.desktop-shortcut-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.desktop-shortcut-heading {
+  margin-right: 0.2rem;
+  padding: 0.12rem 0.5rem;
+  color: rgba(232, 241, 251, 0.72);
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  background: rgba(9, 8, 28, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  text-shadow: 0 1px 3px rgba(2, 2, 12, 0.82);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+}
+
+.desktop-shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 5.7rem);
+  grid-auto-rows: 5.15rem;
+  gap: 0.35rem;
+  justify-items: center;
 }
 
 .desktop-shortcuts :deep(.app-icon) {
@@ -4920,8 +4963,23 @@ const selectWallpaper = (presetId) => {
 @media (max-width: 767px) {
   .desktop-shortcuts {
     right: 0.5rem;
-    grid-auto-columns: 4.75rem;
-    grid-template-rows: repeat(auto-fill, 4.65rem);
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.15rem;
+    scrollbar-width: none;
+  }
+
+  .desktop-shortcuts::-webkit-scrollbar {
+    display: none;
+  }
+
+  .desktop-shortcut-grid {
+    grid-template-columns: repeat(2, 4.75rem);
+    grid-auto-rows: 4.65rem;
+    gap: 0.2rem;
   }
 
   .desktop-shortcuts :deep(.app-icon) {
