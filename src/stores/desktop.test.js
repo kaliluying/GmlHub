@@ -14,7 +14,7 @@ describe('desktop store', () => {
     const ids = () => Object.fromEntries(store.desktopAppGroups.map(group => [group.id, group.apps.map(app => app.id)]))
     expect(ids()).toEqual({
       tools: ['ip-check', 'network-tools', 'terminal', 'settings'],
-      links: ['tools', 'wiki', 'vault', 'blog', 'github', 'clipboard-history', 'bilibili'],
+      links: ['tools', 'wiki', 'vault', 'blog', 'github', 'clipboard-history', 'bilibili', 'fastcore', 'loom'],
       personal: ['profile', 'contact', 'stack'],
     })
     store.reorderDesktopApps('settings', 'ip-check')
@@ -126,10 +126,10 @@ describe('desktop store', () => {
     const store = useDesktopStore()
     vi.spyOn(globalThis, 'fetch').mockResolvedValue({})
 
-    expect(store.serviceSummary.unknown).toBe(7)
+    expect(store.serviceSummary.unknown).toBe(9)
     await store.checkServiceStatuses()
 
-    expect(store.serviceSummary.reachable).toBe(7)
+    expect(store.serviceSummary.reachable).toBe(9)
     expect(store.serviceSummary.unreachable).toBe(0)
     expect(store.apps.find(app => app.id === 'tools').status).toBe('reachable')
   })
