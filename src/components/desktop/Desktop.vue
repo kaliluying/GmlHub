@@ -533,8 +533,9 @@ const launcherGroups = computed(() => getAppGroups(rankedLauncherApps.value))
 const launcherApps = computed(() => launcherGroups.value.flatMap(group => group.apps))
 
 const desktopShortcutGroups = computed(() => [
-  { id: 'projects', label: '我的项目', apps: store.desktopApps.filter(app => app.launchMode !== 'internal') },
   { id: 'system', label: '系统应用', apps: store.desktopApps.filter(app => app.launchMode === 'internal') },
+  { id: 'content', label: '主页与内容', apps: store.desktopApps.filter(app => app.desktopGroup === 'content') },
+  { id: 'projects', label: '我的项目', apps: store.desktopApps.filter(app => app.launchMode !== 'internal' && app.desktopGroup !== 'content') },
 ].filter(group => group.apps.length))
 
 const desktopIconGridClass = computed(() => {
@@ -4893,15 +4894,18 @@ const selectWallpaper = (presetId) => {
 .desktop-shortcuts {
   top: 3.25rem;
   bottom: 1rem;
-  overflow: visible;
-  right: 1rem;
-  left: auto;
-  display: flex;
-  flex-direction: row-reverse;
-  align-items: flex-start;
+  left: 0;
+  right: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  align-items: start;
+  align-content: start;
+  justify-content: center;
   gap: 1.1rem;
-  width: max-content;
-  max-width: calc(100vw - 2rem);
+  padding-top: clamp(0.4rem, 1.5vh, 1rem);
+  overflow: visible;
+  pointer-events: none;
 }
 
 .desktop-shortcuts.reserves-dock {
@@ -4911,12 +4915,12 @@ const selectWallpaper = (presetId) => {
 .desktop-shortcut-group {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 0.35rem;
+  pointer-events: auto;
 }
 
 .desktop-shortcut-heading {
-  margin-right: 0.2rem;
   padding: 0.12rem 0.5rem;
   color: rgba(232, 241, 251, 0.72);
   font-size: 0.625rem;
@@ -4962,14 +4966,27 @@ const selectWallpaper = (presetId) => {
 
 @media (max-width: 767px) {
   .desktop-shortcuts {
+    top: 4.5rem;
     right: 0.5rem;
+    bottom: 1rem;
+    left: auto;
+    width: max-content;
+    max-width: calc(100vw - 2rem);
+    display: flex;
     flex-direction: column;
     align-items: flex-end;
+    justify-content: flex-start;
     gap: 0.55rem;
+    padding-bottom: 0;
     overflow-y: auto;
     overflow-x: hidden;
     padding-right: 0.15rem;
+    pointer-events: auto;
     scrollbar-width: none;
+  }
+
+  .desktop-shortcuts.reserves-dock {
+    bottom: calc(100px + env(safe-area-inset-bottom));
   }
 
   .desktop-shortcuts::-webkit-scrollbar {
